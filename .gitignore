@@ -23,6 +23,7 @@ coverage/
 
 # Others
 .agents
+.github
 
 # Common build output
 bin/
