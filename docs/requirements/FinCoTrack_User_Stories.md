@@ -24,33 +24,49 @@ The application calls these records **Financial Periods** in the requirements an
 
 | Epic | Objective | User Stories |
 |---|---|---|
-| EP-AAM-001 — Account and access management | Allow users to create and authenticate their accounts and remove them together with their associated data. | US-001, US-010 |
-| EP-FPM-002 — Financial Period management | Let users create, find, review, edit, close, and preserve their named Financial Periods. | US-002, US-007 |
-| EP-PFP-003 — Period financial planning | Let users record and maintain the income, budget, and savings allocated to an open period. | US-003 |
-| EP-EMG-004 — Expense management | Let users classify and record expenses against open periods while preserving per-user privacy. | US-004, US-005 |
-| EP-FIR-005 — Financial insights and reporting | Let users review balances, analyze expenses, view reports, and see their latest closed period on the dashboard. | US-006, US-008, US-009 |
+| EP-AAM-001 — Account and access management | Allow users to register, authenticate, and remove accounts together with their associated data. | US-001, US-002, US-012 |
+| EP-FPM-002 — Financial Period management | Let users create, find, review, edit, close, and preserve their named Financial Periods. | US-003, US-004, US-009 |
+| EP-PFP-003 — Period financial planning | Let users record and maintain the income, budget, and savings allocated to an open period. | US-005 |
+| EP-EMG-004 — Expense management | Let users classify and record expenses against open periods while preserving per-user privacy. | US-006, US-007 |
+| EP-FIR-005 — Financial insights and reporting | Let users review balances, analyze expenses, view reports, and see their latest closed period on the dashboard. | US-008, US-010, US-011 |
 
 ## 3. User stories
 
 All stories below are **Must Have** matching the SRS feature prioritization.
 
-### US-001 — Register and authenticate users
+### US-001 — Register a user account
 
 **Epic:** EP-AAM-001 — Account and access management
 
-**As a** person who wants to manage my finances,  
-**I want** to register and authenticate,  
-**so that** I can use my private financial records.
+**As a** person who wants to manage my finances,
+**I want** to register an account,
+**so that** I can create credentials and start using my private financial records.
 
 **Acceptance criteria**
 
-1. Given a person submits valid registration details, when registration succeeds, then an account is created and the person can authenticate.
-2. Given a registered user submits valid credentials, when authentication succeeds, then the user can access authenticated features.
+1. Given a person submits valid registration details, when registration succeeds, then an account is created.
+2. Given a person submits invalid or incomplete registration details, when registration is attempted, then the system identifies the affected fields and does not create an account.
+3. Given a person submits credentials for an already registered account, when registration is attempted, then the system rejects the duplicate account and does not expose existing account data.
+
+**Requirements:** FR-01.
+
+### US-002 — Log in and access private records
+
+**Epic:** EP-AAM-001 — Account and access management
+
+**As a** registered user,
+**I want** to authenticate with my credentials,
+**so that** I can access my private financial records.
+
+**Acceptance criteria**
+
+1. Given a registered user submits valid credentials, when authentication succeeds, then the user can access authenticated features.
+2. Given a user submits invalid credentials, when authentication fails, then the system rejects the login and does not grant access.
 3. Given a person is not authenticated, when they try to access or change private financial data, then the system requires authentication and does not reveal that data.
 
-**Requirements:** FR-01, NFR-01.
+**Requirements:** FR-01, FR-02, NFR-01, NFR-02.
 
-### US-002 — Create, find, and view Financial Periods
+### US-003 — Create, find, and view Financial Periods
 
 **Epic:** EP-FPM-002 — Financial Period management
 
@@ -63,12 +79,29 @@ All stories below are **Must Have** matching the SRS feature prioritization.
 1. Given I am authenticated, when I create a period with a name and start date, then the system saves it as open with no closure timestamp.
 2. Given I have periods, when I view my period list, then I see only my periods and each period's name, start date, closure date when present, and open or closed status.
 3. Given I select one of my periods, when its details open, then I can review its financial information and expenses.
-4. Given one of my periods is open, when I edit its name or other permitted period details, then the changes are saved.
-5. Given a period is closed, when I view its details, then the period is available as read-only history.
 
 **Requirements:** FR-02, FR-03, FR-04, FR-06, FR-16, FR-17.
 
-### US-003 — Record income, budget, and savings
+### US-004 — Edit an open Financial Period
+
+**Epic:** EP-FPM-002 — Financial Period management
+
+**As an** authenticated user,
+
+**I want** to edit an open Financial Period,
+
+**so that** I can correct its permitted period details.
+
+**Acceptance criteria**
+
+1. Given one of my periods is open, when I edit its name or other permitted period details, then the changes are saved.
+2. Given an open period has invalid edited details, when I submit the changes, then the system identifies the invalid field and does not save the changes.
+3. Given a period is closed, when I try to edit it through normal user operations, then the system rejects the change.
+4. Given a period is closed, when I view its details, then the period is available as read-only history.
+
+**Requirements:** FR-06, FR-16, FR-17.
+
+### US-005 — Record income, budget, and savings
 
 **Epic:** EP-PFP-003 — Period financial planning
 
@@ -87,7 +120,7 @@ All stories below are **Must Have** matching the SRS feature prioritization.
 
 **Requirements:** FR-07, FR-08, FR-19, FR-20.
 
-### US-004 — Record an expense
+### US-006 — Record an expense
 
 **Epic:** EP-EMG-004 — Expense management
 
@@ -106,7 +139,7 @@ All stories below are **Must Have** matching the SRS feature prioritization.
 
 **Requirements:** FR-02, FR-09, FR-11, FR-19.
 
-### US-005 — Create private expense categories
+### US-007 — Create private expense categories
 
 **Epic:** EP-EMG-004 — Expense management
 
@@ -124,7 +157,7 @@ All stories below are **Must Have** matching the SRS feature prioritization.
 
 **Requirements:** FR-02, FR-10, FR-11.
 
-### US-006 — Review period expenses and balances
+### US-008 — Review period expenses and balances
 
 **Epic:** EP-FIR-005 — Financial insights and reporting
 
@@ -142,7 +175,7 @@ All stories below are **Must Have** matching the SRS feature prioritization.
 
 **Requirements:** FR-11, FR-12.
 
-### US-007 — Close and preserve a Financial Period
+### US-009 — Close and preserve a Financial Period
 
 **Epic:** EP-FPM-002 — Financial Period management
 
@@ -159,7 +192,7 @@ All stories below are **Must Have** matching the SRS feature prioritization.
 
 **Requirements:** FR-05, FR-06, FR-16, NFR-05.
 
-### US-008 — View financial reports
+### US-010 — View financial reports
 
 **Epic:** EP-FIR-005 — Financial insights and reporting
 
@@ -177,7 +210,7 @@ All stories below are **Must Have** matching the SRS feature prioritization.
 
 **Requirements:** FR-02, FR-13, FR-18, NFR-02, NFR-03, NFR-07.
 
-### US-009 — View the latest closed period on the dashboard
+### US-011 — View the latest closed period on the dashboard
 
 **Epic:** EP-FIR-005 — Financial insights and reporting
 
@@ -194,7 +227,7 @@ All stories below are **Must Have** matching the SRS feature prioritization.
 
 **Requirements:** FR-02, FR-14, FR-15, NFR-02, NFR-03.
 
-### US-010 — Delete my account and associated data
+### US-012 — Delete my account and associated data
 
 **Epic:** EP-AAM-001 — Account and access management
 
@@ -228,12 +261,14 @@ These expectations apply to all stories involving the relevant functionality:
 | Epic | User Story | Functional requirements |
 |---|---|---|
 | EP-AAM-001 — Account and access management | US-001 | FR-01 |
-| EP-AAM-001 — Account and access management | US-010 | FR-21 |
-| EP-FPM-002 — Financial Period management | US-002 | FR-02, FR-03, FR-04, FR-06, FR-16, FR-17 |
-| EP-FPM-002 — Financial Period management | US-007 | FR-05, FR-06, FR-16 |
-| EP-PFP-003 — Period financial planning | US-003 | FR-07, FR-08, FR-19, FR-20 |
-| EP-EMG-004 — Expense management | US-004 | FR-02, FR-09, FR-11, FR-19 |
-| EP-EMG-004 — Expense management | US-005 | FR-02, FR-10, FR-11 |
-| EP-FIR-005 — Financial insights and reporting | US-006 | FR-11, FR-12 |
-| EP-FIR-005 — Financial insights and reporting | US-008 | FR-02, FR-13, FR-18 |
-| EP-FIR-005 — Financial insights and reporting | US-009 | FR-02, FR-14, FR-15 |
+| EP-AAM-001 — Account and access management | US-002 | FR-01, FR-02, NFR-01, NFR-02 |
+| EP-AAM-001 — Account and access management | US-012 | FR-21 |
+| EP-FPM-002 — Financial Period management | US-003 | FR-02, FR-03, FR-04, FR-06, FR-16, FR-17 |
+| EP-FPM-002 — Financial Period management | US-004 | FR-06, FR-16, FR-17 |
+| EP-FPM-002 — Financial Period management | US-009 | FR-05, FR-06, FR-16 |
+| EP-PFP-003 — Period financial planning | US-005 | FR-07, FR-08, FR-19, FR-20 |
+| EP-EMG-004 — Expense management | US-006 | FR-02, FR-09, FR-11, FR-19 |
+| EP-EMG-004 — Expense management | US-007 | FR-02, FR-10, FR-11 |
+| EP-FIR-005 — Financial insights and reporting | US-008 | FR-11, FR-12 |
+| EP-FIR-005 — Financial insights and reporting | US-010 | FR-02, FR-13, FR-18 |
+| EP-FIR-005 — Financial insights and reporting | US-011 | FR-02, FR-14, FR-15 |

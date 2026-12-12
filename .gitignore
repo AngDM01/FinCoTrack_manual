@@ -51,4 +51,4 @@ lerna-debug.log*
 
 # Project-specific local state
 .agents/
-.github/
+AGENTS.md
