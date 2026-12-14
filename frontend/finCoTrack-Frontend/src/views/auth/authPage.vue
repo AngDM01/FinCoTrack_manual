@@ -1,0 +1,378 @@
+﻿<script setup lang="ts">
+  import { reactive, ref } from 'vue'
+
+  import BrandBanner from '../../components/banner.vue'
+  import Footer from '../../components/footer.vue'
+  import AuthTabs, { type AuthMode } from '../../components/authTabs.vue'
+  
+  const activeTab = ref<AuthMode>('login')
+
+  const registerData = reactive({
+    name: '',
+    lastName: '',
+    nickName: '',
+    email: '',
+    password: '',
+    confirmedPassword: '',
+  })
+
+  const showPassword = ref(false)
+
+  const sendRegister = (): void => {
+    if (registerData.password !== registerData.confirmedPassword) {
+      console.warn('Las contraseñas no coinciden')
+      return
+    }
+
+    const dataToSend: RegisterData = {
+      name: registerData.name,
+      lastName: registerData.lastName,
+      nickName: registerData.nickName,
+      email: registerData.email,
+      password: registerData.password,
+    }
+
+    console.log(dataToSend)
+  }
+</script>
+
+<template>
+  <div class="split-layout">
+    <div class="split-layout-left">
+      <BrandBanner />
+    </div>
+
+    <div class="split-layout-right">
+      <!-- tabs -->
+      <div>
+        <AuthTabs v-model="activeTab" />
+      </div>
+
+      <!-- forms -->
+      <div class="auth-form-container">
+        <div v-if="activeTab === 'login'">
+        </div>
+        <div v-else class="register-placeholder">
+          <!-- Register form -->
+          <form class="auth-form" @submit.prevent>
+            <header class="auth-form-header">
+              <h1>Crea una cuenta</h1>
+              <p>Crea una cuenta para consultar tus gastos y presupuestos.</p>
+            </header>
+
+            <div class="auth-form-fields">
+              <!-- nameFields -->
+              <div class="name-fields">
+                <!-- name -->
+                <label class="form-field">
+                  <span>Nombre</span>
+                  <input
+                    v-model="registerData.name"
+                    type="text"
+                    name="name"
+                    autocomplete="name"
+                    placeholder="Tu nombre"
+                    required
+                  />
+                </label>
+
+                <!-- lastNames -->
+                <label class="form-field">
+                  <span>Apellidos</span>
+                  <input
+                    v-model="registerData.lastName"
+                    type="text"
+                    name="lastName"
+                    autocomplete="lastName"
+                    placeholder="Tus apellidos"
+                    required
+                  />
+                </label>
+              </div>
+              
+              <!-- nickname -->
+              <label class="form-field">
+              <span>Apodo</span>
+              <input
+                v-model="registerData.nickName"
+                type="text"
+                name="nickname"
+                autocomplete="nickname"
+                placeholder="Tu apodo"
+                required
+              />
+              </label>
+
+              <!-- email -->
+              <label class="form-field">
+              <span>Correo electrónico</span>
+              <input
+                v-model="registerData.email"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="correo@ejemplo.com"
+                required
+              />
+              </label>
+
+              <!-- password -->
+              <label class="form-field">
+                <span>Contraseña</span>
+                <span class="password-input">
+                  <input
+                    v-model="registerData.password"
+                    :type="showPassword ? 'text' : 'password'"
+                    name="password"
+                    autocomplete="current-password"
+                    placeholder="Escribe tu contraseña"
+                    required
+                  />
+                  <button
+                    class="password-input-toggle"
+                    type="button"
+                    :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                    :aria-pressed="showPassword"
+                    @click="showPassword = !showPassword"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" />
+                      <circle cx="12" cy="12" r="2.5" />
+                    </svg>
+                  </button>
+                </span>
+              </label>
+
+              <!-- confirmedPassword -->
+               <label class="form-field">
+                <span>Confirmar contraseña</span>
+                <span class="password-input">
+                  <input
+                    v-model="registerData.confirmedPassword"
+                    :type="showPassword ? 'text' : 'password'"
+                    name="password"
+                    autocomplete="current-password"
+                    placeholder="Confirma tu contraseña"
+                    required
+                  />
+                  <button
+                    class="password-input-toggle"
+                    type="button"
+                    :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                    :aria-pressed="showPassword"
+                    @click="showPassword = !showPassword"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" />
+                      <circle cx="12" cy="12" r="2.5" />
+                    </svg>
+                  </button>
+                </span>
+              </label>
+            </div>
+
+            <button class="submit-button" type="submit" @click="sendRegister()">Registrarse</button>
+
+            <p class="privacy-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5.5" y="10" width="13" height="10" rx="2" />
+                <path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3M12 14v2" />
+              </svg>
+              Tus datos solo son visibles para ti.
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <!-- footer -->
+      <Footer align="between">
+        <span>© FinCoTrack</span>
+        <span>Angel Mena Coudin | 2026</span>
+        <span>Contacto: angmedco@gmail.com</span>
+      </Footer>
+    </div>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+  .split-layout {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    min-height: 100dvh;
+
+    @media (min-width: $breakpoint-md) {
+      flex-direction: row;
+    }
+
+    &-left {
+      min-width: 0;
+      flex: 1 1 0%;
+      display: flex;
+    }
+
+    &-right {
+      min-width: 0;
+      flex: 1.1 1 0%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: $gp-3;
+      background: $cl-3;
+      padding: $pd-8;
+    }
+  }
+
+  .auth-form-container {
+    width: min(100%, 34rem);
+    margin-bottom: auto;
+    padding-block: $gp-7;
+  }
+
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: $gp-7;
+
+    &-header {
+      margin-bottom: $gp-1;
+
+      h1 {
+        color: $cl-6;
+        font-size: $fs-13;
+        font-weight: $fw-2;
+        letter-spacing: -0.045em;
+      }
+
+      p {
+        margin-top: 0.55rem;
+        color: $cl-8;
+        font-size: $fs-11;
+        line-height: 1.5;
+      }
+    }
+
+    &-fields {
+      display: flex;
+      flex-direction: column;
+      gap: $gp-3;
+    }
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    color: $cl-6;
+    font-size: $fs-9;
+    font-weight: $fw-1;
+
+    input {
+      width: 100%;
+      min-height: 2.8rem;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid #b8c4d5;
+      border-radius: 0.35rem;
+      outline: none;
+      background: $cl-7;
+      color: $cl-6;
+      font: inherit;
+      font-size: $fs-9;
+      font-weight: 400;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+      &::placeholder { color: $cl-8; opacity: 1; }
+      &:focus { border-color: $cl-10; box-shadow: 0 0 0 3px rgba($cl-9, 0.12); }
+    }
+  }
+
+  .name-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $gp-3;
+
+    @media (max-width: 36rem) {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  .password-input {
+    position: relative;
+    display: block;
+
+    input { padding-right: 2.8rem; }
+
+    &-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.7rem;
+      display: grid;
+      place-items: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      padding: 0;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: $cl-8;
+      cursor: pointer;
+
+      svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
+      &:focus-visible { outline: 2px solid $cl-1; outline-offset: 2px; }
+    }
+  }
+
+  .forgot-password {
+    align-self: flex-end;
+    margin-top: -0.15rem;
+    color: $cl-4;
+    font-size: $fs-9;
+    font-weight: $fw-1;
+    text-decoration: none;
+
+    &:hover { color: $cl-9; text-decoration: underline; }
+    &:focus-visible { outline: 2px solid $cl-1; outline-offset: 3px; }
+  }
+
+  .submit-button {
+    min-height: 2.9rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: $cl-9;
+    color: $cl-7;
+    font: inherit;
+    font-size: $fs-9;
+    font-weight: $fw-1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+
+    &:hover { background: $cl-1; }
+    &:active { transform: translateY(1px); }
+    &:focus-visible { outline: 3px solid rgba($cl-9, 0.28); outline-offset: 3px; }
+  }
+
+  .privacy-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    color: $cl-8;
+    font-size: $fs-9;
+
+    svg {
+      width: 0.9rem;
+      height: 0.9rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.5;
+    }
+  }
+
+  .split-layout-right > div:first-of-type {
+    width: 100%;
+    align-self: flex-start;
+  }
+</style>

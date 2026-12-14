@@ -75,7 +75,7 @@ The frontend is a Vue 3 single-page application written in TypeScript and built 
 ```text
 src/
   app/             router, app shell, global setup
-  features/
+  views/
     auth/          registration, sign-in, session, account deletion
     categories/    user-owned category creation and selection
     periods/       list, details, income, budget, savings, closure

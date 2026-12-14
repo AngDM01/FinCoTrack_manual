@@ -1,0 +1,58 @@
+// font-family
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap');
+
+$ff-1: Inter, Manrope;
+
+// base colors
+$cl-1: #214C39;
+$cl-2: #2E5745;
+$cl-3: #FBFCFA;
+$cl-4: #9EC3A8;
+$cl-5: #ACD1B7;
+$cl-6: #38453C;
+$cl-7: #FFFFFF;
+$cl-8: #4B5870;
+$cl-9: #315947;
+$cl-10: #4B6E5F;
+$cl-11: rgba($cl-7, 0.85);
+$cl-12: rgba($cl-7, 0.7);
+$cl-13: rgba(255, 255, 255, 0.12);
+
+// sizes and gaps
+$breakpoint-md: 768px;
+
+$fs-1: 1rem;
+$fs-2: 1.25rem;
+$fs-3: 1.5rem;
+$fs-4: 1.75rem;
+$fs-5: 2rem;
+$fs-6: 3rem;
+$fs-7: 4rem;
+$fs-8: clamp(1.15rem, 1.6vw, 1.45rem);
+$fs-9: clamp(0.8rem, 1.1vw, 0.95rem);
+$fs-10: clamp(2.75rem, 6.2vw, 5.25rem);
+$fs-11: clamp(1.1rem, 1.8vw, 1.45rem);
+$fs-12: clamp(0.9rem, 1.25vw, 1.05rem);
+$fs-13: clamp(1.5rem, 5vw, 4rem);
+
+$fw-1: 600;
+$fw-2: 700;
+
+$gp-1: 1rem;
+$gp-2: 1.25rem;
+$gp-3: 1.5rem;
+$gp-4: 3rem;
+$gp-5: 4rem;
+$gp-6: clamp(1rem, 2vw, 1.75rem);
+$gp-7: clamp(1.5rem, 3vw, 2rem);
+
+// paddings
+$pd-1: 1rem;
+$pd-2: 1.25rem;
+$pd-3: 1.5rem;
+$pd-4: 3rem;
+$pd-5: 4rem;
+$pd-6: clamp(1.75rem, 4vw, 4.5rem);
+$pd-7: clamp(2rem, 4vh, 4rem);
+$pd-8: clamp(1.5rem, 3.5vw, 3.5rem);
+$pd-9: 0.25rem;
