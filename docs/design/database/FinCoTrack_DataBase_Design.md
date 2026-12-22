@@ -40,12 +40,12 @@ Authentication is managed by ASP.NET Core Identity. Use a custom Identity user w
 | Property | Type | Nullability | Notes |
 |---|---|---|---|
 | Id | `Guid` / `uuid` | Required | Primary key; corresponds to `userId`. |
-| FirstName | `varchar(12)` | Required | Profile field from the diagram. |
-| SecondName | `varchar(12)` | Optional | Profile field from the diagram. |
-| FirstLastName | `varchar(12)` | Required | Profile field from the diagram. |
-| SecondLastName | `varchar(12)` | Required | Profile field from the diagram. |
-| NickName | `varchar(20)` | Required | Profile field from the diagram. |
-| Email and password data | Identity-managed | Required as configured by Identity | Do not add a separate plain password or hand-managed hash column. Configure email/username uniqueness through Identity. |
+| name | `varchar(20)` | Required | Profile field from the diagram. |
+| lastName | `varchar(12)` | Optional | Profile field from the diagram. |
+| nickName | `varchar(20)` | Required | Profile field from the diagram. |
+| email and password data | Identity-managed | Required as configured by Identity | Do not add a separate plain password or hand-managed hash column. Configure email/username uniqueness through Identity. |
+
+All the table will be managed by ASP.NET Core Identity with Entity Framework.
 
 ### 3.2 Category
 

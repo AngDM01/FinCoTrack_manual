@@ -14,8 +14,8 @@ The docs folder contains detailed documentation on the system's architecture, in
 
 ## Coding Standards
 
-* All functions, variables, and files should use camelCase naming conventions. `exampleVariableName`, `exampleFunctionName()`, `exampleFileName.vue`.
-* Classes and database tables should use PascalCase naming conventions. `ExampleClassName`.
+* All functions and variables should use camelCase naming conventions. `exampleVariableName`, `exampleFunctionName()`, `exampleFileName.vue`.
+* Classes, files and database tables should use PascalCase naming conventions. `ExampleClassName` `ExampleFileName`.
 * URLs should use kebab-case naming conventions. `example-url-name`.
 * Constants should use UPPER_SNAKE_CASE naming conventions. `EXAMPLE_CONSTANT_NAME`.
 * Indentation 2 Tabs.

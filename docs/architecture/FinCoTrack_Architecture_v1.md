@@ -18,7 +18,7 @@ This document is the single architecture reference for the FinCoTrack backend an
 
 ## 2. Application overview
 
-FinCoTrack is a browser-based application with a Vue frontend, an ASP.NET Core backend, and a PostgreSQL database. The frontend communicates with the backend through a REST API using JSON over HTTPS. The backend is the authority for authentication, ownership checks, validation, persistence, and financial calculations.
+FinCoTrack is a browser-based application with a Vue frontend, an ASP.NET Core backend, and a relational database. PostgreSQL is the currently implemented provider. The frontend communicates with the backend through a REST API using JSON over HTTPS. The backend is the authority for authentication, ownership checks, validation, persistence, and financial calculations.
 
 The backend is a modular monolith organized using Clean Architecture principles. The frontend is a single-page application organized by user-facing feature. They are separate application parts, not separately deployed microservices.
 
@@ -29,7 +29,7 @@ flowchart LR
     API --> APP[Application Use Cases]
     APP --> DOM[Domain Rules]
     APP --> INF[Infrastructure]
-    INF -->|EF Core / Npgsql| DB[(PostgreSQL)]
+    INF -->|EF Core / provider adapter| DB[(Configured database)]
 ```
 
 ## 3. Backend architecture
@@ -42,19 +42,21 @@ The backend is one deployable application split into four projects:
 FinCoTrack.Api                 HTTP entry point and dependency composition
 FinCoTrack.Application         Use cases, DTOs, validation, and interfaces
 FinCoTrack.Domain              Business entities and invariants
-FinCoTrack.Infrastructure      EF Core, Identity persistence, and PostgreSQL
+FinCoTrack.Infrastructure      EF Core, Identity persistence, and database providers
 ```
 
-Dependencies point inward: Application depends on Domain; Infrastructure implements Application interfaces; Api composes the implementations and exposes the application. Domain and Application do not depend on EF Core, PostgreSQL, or ASP.NET Core.
+Within each Application feature, group commands, contracts, abstractions, and services in subfolders when the feature grows beyond a few files. For example, user registration is organized as `Users/Registration/{Commands,Contracts,Abstractions,Services}`.
+
+Dependencies point inward: Application owns the use cases and persistence interfaces; Infrastructure implements those interfaces; Api composes the implementations and exposes the application. Domain and Application do not depend on EF Core, a database provider, or ASP.NET Core. Infrastructure selects a provider implementation through `IDatabaseProvider` and the `Database:Provider` setting.
 
 Organize the application by capability: Users/Identity, Categories, FinancialPeriods, Expenses, Dashboard, and Reports.
 
 ### 3.2 Responsibilities
 
 - **API:** Expose the JSON REST contract under `/api/`, authenticate and authorize requests, validate request shape, invoke application use cases, return consistent responses, and publish OpenAPI documentation. It contains no financial business rules.
-- **Application:** Coordinate registration, category creation, period creation/list/detail, income/budget/savings updates, expense recording, period closure, reports, dashboard queries, and account deletion.
+- **Application:** Implement use cases and application services, normalize and validate business input, and define persistence ports such as repositories. Coordinate registration, category creation, period creation/list/detail, income/budget/savings updates, expense recording, period closure, reports, dashboard queries, and account deletion.
 - **Domain:** Represent `FinancialPeriod`, `Category`, and `Expense` behavior and enforce invariants such as nonnegative income, budget, and savings; budget not exceeding income; positive expense amounts; user-owned categories; and closed-period immutability during normal use.
-- **Infrastructure:** Configure ASP.NET Core Identity, EF Core, Npgsql, database mappings and migrations, and persistence implementations for application interfaces.
+- **Infrastructure:** Configure ASP.NET Core Identity, EF Core, the selected database provider, provider-specific mappings and migrations, and repository adapters implementing Application interfaces. Adapters map persistence/framework types to Application contracts and do not normalize or apply business rules to incoming data. PostgreSQL/Npgsql is the current provider implementation.
 
 ### 3.3 Backend rules and data flow
 
