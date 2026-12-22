@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="FinCoTrack.Api/FinCoTrack.Api.csproj" />
+  <Project Path="FinCoTrack.Application/FinCoTrack.Application.csproj" />
+  <Project Path="FinCoTrack.Domain/FinCoTrack.Domain.csproj" />
+  <Project Path="FinCoTrack.Infrastructure/FinCoTrack.Infrastructure.csproj" />
+</Solution>
