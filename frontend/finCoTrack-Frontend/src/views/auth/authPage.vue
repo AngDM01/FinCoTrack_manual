@@ -3,6 +3,7 @@
 
   import BrandBanner from '../../components/banner.vue'
   import Footer from '../../components/footer.vue'
+  import { useAlertStore } from '../../stores/alert'
   import { ApiError } from '../../services/apiClient'
   import { registerUser } from '../../services/authService'
   import AuthTabs, { type AuthMode } from './components/authTabs.vue'
@@ -12,8 +13,7 @@
   type RegisterForm = RegisterRequest
 
   const activeTab = ref<AuthMode>('login')
-  const authNotice = ref('')
-  const registrationErrors = ref<Record<string, string[]>>({})
+  const alerts = useAlertStore()
   const isRegistering = ref(false)
   const showPassword = ref(false)
 
@@ -26,13 +26,38 @@
     confirmedPassword: '',
   })
 
+  const registrationFields: (keyof RegisterForm)[] = [
+    'name',
+    'lastName',
+    'nickName',
+    'email',
+    'password',
+    'confirmedPassword',
+  ]
+  const registrationErrorFields = reactive<Record<keyof RegisterForm, string[]>>({
+    name: [],
+    lastName: [],
+    nickName: [],
+    email: [],
+    password: [],
+    confirmedPassword: [],
+  })
+
   // Functions
+  const clearRegistrationErrors = (): void => {
+    for (const field of registrationFields) {
+      registrationErrorFields[field] = []
+    }
+  }
+
+  const fieldErrors = (field: keyof RegisterForm): string[] => registrationErrorFields[field]
+
   const sendRegister = async (): Promise<void> => {
-    authNotice.value = ''
-    registrationErrors.value = {}
+    alerts.dismissAlert()
+    clearRegistrationErrors()
 
     if (registerData.password !== registerData.confirmedPassword) {
-      authNotice.value = 'Las contraseñas no coinciden.'
+      registrationErrorFields.confirmedPassword = ['Las contraseñas no coinciden.']
       return
     }
 
@@ -47,21 +72,43 @@
         confirmedPassword: registerData.confirmedPassword
       })
 
-      authNotice.value = response.message
-      
+      alerts.showAlert(
+        response.message + '. Registro exitoso. Intente iniciar sesión.',
+        'success',
+      )
+        
       registerData.password = ''
       registerData.confirmedPassword = ''
     } catch (error) {
       if (error instanceof ApiError) {
-        console.error('Respuesta de error del backend:', {
-          status: error.status,
-          body: error.responseBody,
-        })
-        authNotice.value = error.message
-        registrationErrors.value = error.validationErrors ?? {}
+        let hasFieldErrors = false
+        const unmatchedMessages: string[] = []
+
+        if (error.status === 400 && error.validationErrors) {
+          for (const [field, messages] of Object.entries(error.validationErrors)) {
+            const formField = registrationFields.find(
+              name => name.toLowerCase() === field.toLowerCase(),
+            )
+
+            if (formField && messages.length > 0) {
+              registrationErrorFields[formField].push(...messages)
+              hasFieldErrors = true
+            } else if (!formField) {
+              unmatchedMessages.push(...messages.map(message => field ? `${field}: ${message}` : message))
+            }
+          }
+        }
+
+        if (unmatchedMessages.length > 0) {
+          alerts.showAlert(unmatchedMessages.join(' '), 'error')
+        } else if (!hasFieldErrors) {
+          alerts.showAlert(error.message, 'error')
+        }
       } else {
-        console.error('Error al registrar:', error)
-        authNotice.value = 'No se pudo completar el registro. Verifica la conexión e intenta de nuevo.'
+        alerts.showAlert(
+          'No se pudo completar el registro. Verifica la conexión e intenta de nuevo.',
+          'error',
+        )
       }
     } finally {
       isRegistering.value = false
@@ -105,8 +152,13 @@
                     name="name"
                     autocomplete="name"
                     placeholder="Tu nombre"
+                    :aria-invalid="fieldErrors('name').length > 0"
+                    :aria-describedby="fieldErrors('name').length ? 'name-error' : undefined"
                     required
                   />
+                  <span v-if="fieldErrors('name').length" id="name-error" class="field-error" role="alert">
+                    {{ fieldErrors('name').join(' ') }}
+                  </span>
                 </label>
 
                 <!-- lastNames -->
@@ -118,8 +170,13 @@
                     name="lastName"
                     autocomplete="family-name"
                     placeholder="Tus apellidos"
+                    :aria-invalid="fieldErrors('lastName').length > 0"
+                    :aria-describedby="fieldErrors('lastName').length ? 'last-name-error' : undefined"
                     required
                   />
+                  <span v-if="fieldErrors('lastName').length" id="last-name-error" class="field-error" role="alert">
+                    {{ fieldErrors('lastName').join(' ') }}
+                  </span>
                 </label>
               </div>
               
@@ -132,8 +189,13 @@
                 name="nickname"
                 autocomplete="nickname"
                 placeholder="Tu apodo"
+                :aria-invalid="fieldErrors('nickName').length > 0"
+                :aria-describedby="fieldErrors('nickName').length ? 'nickname-error' : undefined"
                 required
               />
+              <span v-if="fieldErrors('nickName').length" id="nickname-error" class="field-error" role="alert">
+                {{ fieldErrors('nickName').join(' ') }}
+              </span>
               </label>
 
               <!-- email -->
@@ -145,8 +207,13 @@
                 name="email"
                 autocomplete="email"
                 placeholder="correo@ejemplo.com"
+                :aria-invalid="fieldErrors('email').length > 0"
+                :aria-describedby="fieldErrors('email').length ? 'email-error' : undefined"
                 required
               />
+              <span  v-if="fieldErrors('email').length" id="email-error" class="field-error" role="alert">
+                {{ fieldErrors('email').join(' ') }}
+              </span>
               </label>
 
               <!-- password -->
@@ -159,6 +226,8 @@
                     name="password"
                     autocomplete="new-password"
                     placeholder="Escribe tu contraseña"
+                    :aria-invalid="fieldErrors('password').length > 0"
+                    :aria-describedby="fieldErrors('password').length ? 'password-error' : undefined"
                     required
                   />
                   <button
@@ -173,6 +242,9 @@
                       <circle cx="12" cy="12" r="2.5" />
                     </svg>
                   </button>
+                </span>
+                <span v-if="fieldErrors('password').length" id="password-error" class="field-error" role="alert">
+                  {{ fieldErrors('password').join(' ') }}
                 </span>
               </label>
 
@@ -186,6 +258,8 @@
                     name="confirmedPassword"
                     autocomplete="new-password"
                     placeholder="Confirma tu contraseña"
+                    :aria-invalid="fieldErrors('confirmedPassword').length > 0"
+                    :aria-describedby="fieldErrors('confirmedPassword').length ? 'confirmed-password-error' : undefined"
                     required
                   />
                   <button
@@ -201,19 +275,15 @@
                     </svg>
                   </button>
                 </span>
+                <span v-if="fieldErrors('confirmedPassword').length" id="confirmed-password-error" class="field-error" role="alert">
+                  {{ fieldErrors('confirmedPassword').join(' ') }}
+                </span>
               </label>
             </div>
 
             <button class="submit-button" type="submit" :disabled="isRegistering">
               {{ isRegistering ? 'Creando cuenta…' : 'Registrarse' }}
             </button>
-
-            <p v-if="authNotice" class="auth-notice" role="status">{{ authNotice }}</p>
-            <ul v-if="Object.keys(registrationErrors).length" class="auth-notice" role="alert">
-              <li v-for="(messages, field) in registrationErrors" :key="field">
-                {{ field }}: {{ messages.join(' ') }}
-              </li>
-            </ul>
 
             <p class="privacy-note">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -329,6 +399,12 @@
     }
   }
 
+  .field-error {
+    color: $cl-14;
+    font-size: $fs-9;
+    line-height: 1.5;
+  }
+
   .name-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -412,12 +488,6 @@
       stroke-linejoin: round;
       stroke-width: 1.5;
     }
-  }
-
-  .auth-notice {
-    color: $cl-1;
-    font-size: $fs-9;
-    line-height: 1.5;
   }
 
   .split-layout-right > div:first-of-type {
