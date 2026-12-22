@@ -3,11 +3,21 @@
 
   import BrandBanner from '../../components/banner.vue'
   import Footer from '../../components/footer.vue'
-  import AuthTabs, { type AuthMode } from '../../components/authTabs.vue'
-  
-  const activeTab = ref<AuthMode>('login')
+  import { ApiError } from '../../services/apiClient'
+  import { registerUser } from '../../services/authService'
+  import AuthTabs, { type AuthMode } from './components/authTabs.vue'
+  import type { RegisterRequest } from '../../types/auth'
 
-  const registerData = reactive({
+  // Variables
+  type RegisterForm = RegisterRequest
+
+  const activeTab = ref<AuthMode>('login')
+  const authNotice = ref('')
+  const registrationErrors = ref<Record<string, string[]>>({})
+  const isRegistering = ref(false)
+  const showPassword = ref(false)
+
+  const registerData = reactive<RegisterForm>({
     name: '',
     lastName: '',
     nickName: '',
@@ -16,23 +26,46 @@
     confirmedPassword: '',
   })
 
-  const showPassword = ref(false)
+  // Functions
+  const sendRegister = async (): Promise<void> => {
+    authNotice.value = ''
+    registrationErrors.value = {}
 
-  const sendRegister = (): void => {
     if (registerData.password !== registerData.confirmedPassword) {
-      console.warn('Las contraseñas no coinciden')
+      authNotice.value = 'Las contraseñas no coinciden.'
       return
     }
 
-    const dataToSend: RegisterData = {
-      name: registerData.name,
-      lastName: registerData.lastName,
-      nickName: registerData.nickName,
-      email: registerData.email,
-      password: registerData.password,
-    }
+    isRegistering.value = true
+    try {
+      const response = await registerUser({
+        name: registerData.name,
+        lastName: registerData.lastName,
+        nickName: registerData.nickName,
+        email: registerData.email,
+        password: registerData.password,
+        confirmedPassword: registerData.confirmedPassword
+      })
 
-    console.log(dataToSend)
+      authNotice.value = response.message
+      
+      registerData.password = ''
+      registerData.confirmedPassword = ''
+    } catch (error) {
+      if (error instanceof ApiError) {
+        console.error('Respuesta de error del backend:', {
+          status: error.status,
+          body: error.responseBody,
+        })
+        authNotice.value = error.message
+        registrationErrors.value = error.validationErrors ?? {}
+      } else {
+        console.error('Error al registrar:', error)
+        authNotice.value = 'No se pudo completar el registro. Verifica la conexión e intenta de nuevo.'
+      }
+    } finally {
+      isRegistering.value = false
+    }
   }
 </script>
 
@@ -44,7 +77,7 @@
 
     <div class="split-layout-right">
       <!-- tabs -->
-      <div>
+      <div class="">
         <AuthTabs v-model="activeTab" />
       </div>
 
@@ -54,7 +87,7 @@
         </div>
         <div v-else class="register-placeholder">
           <!-- Register form -->
-          <form class="auth-form" @submit.prevent>
+          <form class="auth-form" @submit.prevent="sendRegister">
             <header class="auth-form-header">
               <h1>Crea una cuenta</h1>
               <p>Crea una cuenta para consultar tus gastos y presupuestos.</p>
@@ -83,7 +116,7 @@
                     v-model="registerData.lastName"
                     type="text"
                     name="lastName"
-                    autocomplete="lastName"
+                    autocomplete="family-name"
                     placeholder="Tus apellidos"
                     required
                   />
@@ -124,7 +157,7 @@
                     v-model="registerData.password"
                     :type="showPassword ? 'text' : 'password'"
                     name="password"
-                    autocomplete="current-password"
+                    autocomplete="new-password"
                     placeholder="Escribe tu contraseña"
                     required
                   />
@@ -150,8 +183,8 @@
                   <input
                     v-model="registerData.confirmedPassword"
                     :type="showPassword ? 'text' : 'password'"
-                    name="password"
-                    autocomplete="current-password"
+                    name="confirmedPassword"
+                    autocomplete="new-password"
                     placeholder="Confirma tu contraseña"
                     required
                   />
@@ -171,7 +204,16 @@
               </label>
             </div>
 
-            <button class="submit-button" type="submit" @click="sendRegister()">Registrarse</button>
+            <button class="submit-button" type="submit" :disabled="isRegistering">
+              {{ isRegistering ? 'Creando cuenta…' : 'Registrarse' }}
+            </button>
+
+            <p v-if="authNotice" class="auth-notice" role="status">{{ authNotice }}</p>
+            <ul v-if="Object.keys(registrationErrors).length" class="auth-notice" role="alert">
+              <li v-for="(messages, field) in registrationErrors" :key="field">
+                {{ field }}: {{ messages.join(' ') }}
+              </li>
+            </ul>
 
             <p class="privacy-note">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -225,7 +267,7 @@
   }
 
   .auth-form-container {
-    width: min(100%, 34rem);
+    width: $wd-1;
     margin-bottom: auto;
     padding-block: $gp-7;
   }
@@ -347,7 +389,8 @@
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.15s ease;
 
-    &:hover { background: $cl-1; }
+    &:disabled { cursor: wait; opacity: 0.7; }
+    &:hover:not(:disabled) { background: $cl-1; }
     &:active { transform: translateY(1px); }
     &:focus-visible { outline: 3px solid rgba($cl-9, 0.28); outline-offset: 3px; }
   }
@@ -371,8 +414,14 @@
     }
   }
 
+  .auth-notice {
+    color: $cl-1;
+    font-size: $fs-9;
+    line-height: 1.5;
+  }
+
   .split-layout-right > div:first-of-type {
-    width: 100%;
-    align-self: flex-start;
+    width: $wd-1;
+    justify-content: flex-start;
   }
 </style>

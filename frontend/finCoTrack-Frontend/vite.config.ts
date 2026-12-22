@@ -11,11 +11,20 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [vue()],
-  css: {
-    preprocessorOptions: {
-      scss: {
-        additionalData: `@use "${variablesPath}" as *;`,
+    css: {
+      preprocessorOptions: {
+        scss: {
+          additionalData: `@use "${variablesPath}" as *;`,
+        },
       },
     },
-  },
-})
+    server: {
+      proxy: {
+        '/api': {
+          target: 'https://localhost:7219',
+          changeOrigin: true,
+          secure: false,
+        },
+      },
+    },
+  })

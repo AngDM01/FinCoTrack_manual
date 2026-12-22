@@ -1,9 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import authPage from '../../views/auth/authPage.vue'
+import AuthPage from '../../views/auth/authPage.vue'
 
 const routes = [
-  { path: '/', name: 'auth', component: authPage },
+  { path: '/', name: 'auth', component: AuthPage },
 ]
 
 const router = createRouter({
