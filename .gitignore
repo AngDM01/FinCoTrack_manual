@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 *.local
+/scripts/RolesYPermisos.sql
 
 # Operating system files
 .DS_Store
@@ -19,6 +20,7 @@ Desktop.ini
 *.sln
 *.sw?
 *.tsbuildinfo
+.vs
 
 # Dependencies
 node_modules/
