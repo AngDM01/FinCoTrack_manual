@@ -23,6 +23,7 @@ public sealed class UsersController : ControllerBase
 
     [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Register(RegisterUserRequest request)
     {
@@ -31,7 +32,7 @@ public sealed class UsersController : ControllerBase
             return BadRequest(new ProblemDetails
             {
                 Title = "Token antifalsificación ausente o inválido.",
-                Status = StatusCodes.Status400BadRequest
+                Status = StatusCodes.Status401Unauthorized
             });
         }
 

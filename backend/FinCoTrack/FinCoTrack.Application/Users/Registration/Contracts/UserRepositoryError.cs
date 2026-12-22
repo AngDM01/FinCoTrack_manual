@@ -13,4 +13,4 @@ public enum UserRepositoryErrorCode
     Other
 }
 
-public sealed record UserRepositoryError(UserRepositoryErrorCode Code);
+public sealed record UserRepositoryError(UserRepositoryErrorCode Code, string? Message = null);

@@ -1,3 +1,4 @@
+using FinCoTrack.Api.Middleware;
 using FinCoTrack.Application.Users.Registration.Abstractions;
 using FinCoTrack.Application.Users.Registration.Services;
 using FinCoTrack.Domain.Users;
@@ -66,6 +67,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
